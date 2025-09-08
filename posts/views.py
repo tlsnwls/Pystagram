@@ -4,6 +4,7 @@ from django.views.decorators.http import require_POST
 from django.urls import reverse
 from posts.models import Post, Comment, PostImage, HashTag
 from posts.forms import CommentForm, PostForm
+import re
 
 def feeds(request):
     """
@@ -68,7 +69,9 @@ def post_add(request):
                 tag_names = [tag_name.strip() for tag_name in tag_string.split(",")]
                 for tag_name in tag_names:
                     tag, _ = HashTag.objects.get_or_create(name=tag_name) # get_or_create(): 인수로 전달하는 값에 해당하는 객체가 이미 존재한다면, DB의 내용을 가져오고, 없다면 새로 DB 생성
-                    post.tags.add(tag)
+                    if re.match(r'^[a-zA-Z0-9ㄱ-힣]+$', tag_name):
+                        tag, _ = HashTag.objects.get_or_create(name=tag_name)
+                        post.tags.add(tag)
             url = reverse("posts:feeds") + f"#post-{post.id}"
             return HttpResponseRedirect(url)
     else:
